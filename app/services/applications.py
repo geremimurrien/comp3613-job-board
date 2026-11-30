@@ -55,6 +55,13 @@ def apply(
                 "message": f"Apply externally: {listing.external_url}",
             }
 
+        if not cover_letter or not cover_letter.strip():
+            return {
+                "ok": False,
+                "error": "cover letter is required",
+                "status_code": 400,
+            }
+
         existing = session.exec(
             select(Application).where(
                 Application.listing_id == listing_id,

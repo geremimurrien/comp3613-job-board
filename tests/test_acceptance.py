@@ -21,29 +21,6 @@ from app.models.notification import Notification
 API = "/api"
 
 
-# ----------------------------------------------------------------- known defects
-# Real defects in main found by these tests. Left for the owning teammate to fix
-# (see docs/TEST_EVIDENCE.md). strict=True: once fixed, the test XPASSes and
-# pytest fails, prompting removal of the marker.
-
-ROUTER_STATUS_CODE = pytest.mark.xfail(
-    strict=True,
-    reason="P2: board.py subscribe/apply raise HTTP 400 instead of the service status_code",
-)
-NO_DEADLINE_VALIDATION = pytest.mark.xfail(
-    strict=True,
-    reason="P1: submit_listing accepts a non-ISO deadline (listing then never visible)",
-)
-NOTIFY_UNPUBLISHED = pytest.mark.xfail(
-    strict=True,
-    reason="P1: notify_subscribers notifies about pending/unpublished listings",
-)
-COVER_LETTER_OPTIONAL = pytest.mark.xfail(
-    strict=True,
-    reason="P2: apply() accepts an empty cover letter (AC9 says it is captured)",
-)
-
-
 # --------------------------------------------------------------------------- helpers
 
 
@@ -115,7 +92,6 @@ class TestAC1GraduateRole:
         assert client.post(f"{API}/graduates/subscribe", json={"actor_id": grad}).status_code == 200
         assert apply(client, grad, junior).status_code == 200
 
-    @ROUTER_STATUS_CODE
     def test_non_graduates_cannot_apply_or_subscribe(self, client, users, junior):
         for name in ("admin", "employer"):
             assert apply(client, users[name], junior).status_code == 403
@@ -214,7 +190,6 @@ class TestAC5ApplyMode:
         assert db.get(Listing, external).apply_mode == "external"
         assert db.get(Listing, external).external_url == "https://example.com/x"
 
-    @NO_DEADLINE_VALIDATION
     def test_rejects_bad_deadline(self, client, users):
         assert submit(client, users["employer"], deadline="next week").status_code == 400
 
@@ -265,7 +240,6 @@ class TestAC7PublishNotifies:
         ).all()
         assert notes == []
 
-    @NOTIFY_UNPUBLISHED
     def test_cannot_notify_about_unpublished_listing(self, client, users, db):
         qa = listing_id(db, "QA Intern")
         r = client.post(f"{API}/admin/listings/{qa}/notify", json={"actor_id": users["admin"]})
@@ -276,12 +250,10 @@ class TestAC7PublishNotifies:
 
 
 class TestAC8Eligibility:
-    @ROUTER_STATUS_CODE
     def test_non_dcit_graduate_cannot_subscribe(self, client, users):
         r = client.post(f"{API}/graduates/subscribe", json={"actor_id": users["grad.other"]})
         assert r.status_code == 403
 
-    @ROUTER_STATUS_CODE
     def test_non_dcit_graduate_cannot_apply(self, client, users, junior, db):
         assert apply(client, users["grad.other"], junior).status_code == 403
         assert db.exec(
@@ -315,11 +287,9 @@ class TestAC9OnPlatformApply:
         row = db.get(Application, r.json()["application_id"])
         assert row.resume_text.startswith("DCIT graduate resume")
 
-    @COVER_LETTER_OPTIONAL
     def test_cover_letter_required(self, client, users, junior):
         assert apply(client, users["grad.dcit"], junior, cover="   ").status_code == 400
 
-    @ROUTER_STATUS_CODE
     def test_duplicate_application_rejected(self, client, users, junior, application_id):
         assert apply(client, users["grad.dcit"], junior).status_code == 409
 
