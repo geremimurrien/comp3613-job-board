@@ -209,6 +209,7 @@ def test_employer2_cannot_view_or_change_owner_applications(client, users, db):
     assert page.status_code == 200
     assert "forbidden" in page.text
     assert page.text.count("forbidden") == 1
+    assert listing.title not in page.text
     assert "submitted cover letter" not in page.text
     assert "Mark reviewed" not in page.text
 

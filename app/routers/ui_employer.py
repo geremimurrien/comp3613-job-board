@@ -125,7 +125,7 @@ async def employer_applicants_view(
         name="employer/applicants.html",
         context={
             "user": user,
-            "listing": listing,
+            "listing": listing if result["ok"] else None,
             "applicants": applicant_views,
         },
     )
