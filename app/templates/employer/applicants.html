@@ -1,0 +1,78 @@
+{% extends "authenticated-base.html" %}
+
+{% block title %}Applicants - HireBoard{% endblock %}
+
+{% block subpage_content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1>{% if listing %}Applicants for {{ listing.title }}{% else %}Applicants{% endif %}</h1>
+  <a class="btn btn-outline-secondary" href="/app/employer/listings">Back to listings</a>
+</div>
+
+{% if error %}
+<div class="alert alert-danger" role="alert">{{ error }}</div>
+{% endif %}
+
+{% if applicants %}
+{% for applicant in applicants %}
+<section class="card mb-4">
+  <div class="card-body">
+    <h2 class="h5">{{ applicant.username }}</h2>
+    <p><strong>Cover letter:</strong></p>
+    <p>{{ applicant.cover_letter }}</p>
+    <p><strong>Current status:</strong> {{ applicant.status }}</p>
+
+    {% if applicant.status in ['rejected', 'hired'] %}
+    <p><strong>Final decision</strong></p>
+    {% elif applicant.closed %}
+    <p><strong>Listing closed: this application can no longer be changed</strong></p>
+    {% elif applicant.allowed_actions %}
+    <div class="d-flex flex-wrap gap-2">
+      {% for action in applicant.allowed_actions %}
+      <form method="post" action="/app/employer/applications/{{ applicant.id }}/transition">
+        <input type="hidden" name="action" value="{{ action }}">
+        <button class="btn btn-primary btn-sm" type="submit">
+          {% if action == 'mark_reviewed' %}Mark reviewed
+          {% elif action == 'shortlist' %}Shortlist
+          {% elif action == 'reject' %}Reject
+          {% elif action == 'hire' %}Hire
+          {% else %}{{ action }}{% endif %}
+        </button>
+      </form>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <h3 class="h6 mt-4">Status history</h3>
+    {% if applicant.status_history %}
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th>When</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Who changed it</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for change in applicant.status_history %}
+          <tr>
+            <td>{{ change.changed_at }}</td>
+            <td>{{ change.from_status }}</td>
+            <td>{{ change.to_status }}</td>
+            <td>{{ change.actor_username }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p>No status changes yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+{% elif not error %}
+<p>No applicants yet.</p>
+{% endif %}
+{% endblock %}

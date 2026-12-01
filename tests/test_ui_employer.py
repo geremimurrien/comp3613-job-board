@@ -1,0 +1,188 @@
+from datetime import datetime, timedelta, timezone
+
+from sqlmodel import select
+
+from app.models.application import Application
+from app.models.listing import Listing
+from app.models.notification import Notification
+from app.models.status_change import StatusChange
+
+
+def _login(client, username: str, password: str = "employer-dev") -> None:
+    response = client.post(
+        "/login",
+        data={"username": username, "password": password},
+    )
+    assert response.status_code == 200
+
+
+def _create_listing(db, users, *, status="published", deadline=None, employer="employer"):
+    if deadline is None:
+        deadline = (
+            datetime.now(timezone.utc).date() + timedelta(days=7)
+        ).isoformat()
+    listing = Listing(
+        employer_id=users[employer],
+        title=f"UI listing {len(db.exec(select(Listing)).all())}",
+        company="Test Company",
+        description="Test role",
+        apply_mode="collect",
+        external_url=None,
+        deadline=deadline,
+        status=status,
+    )
+    db.add(listing)
+    db.commit()
+    db.refresh(listing)
+    return listing
+
+
+def _create_application(db, listing, users, graduate="grad.dcit", status="submitted"):
+    application = Application(
+        listing_id=listing.id,
+        graduate_id=users[graduate],
+        cover_letter=f"{status} cover letter",
+        resume_text="Test resume",
+        status=status,
+    )
+    db.add(application)
+    db.commit()
+    db.refresh(application)
+    return application
+
+
+def test_owner_sees_legal_action_buttons(client, users, db):
+    listing = _create_listing(db, users)
+    _create_application(db, listing, users)
+    _login(client, "employer")
+
+    response = client.get(f"/app/employer/listings/{listing.id}/applicants")
+
+    assert response.status_code == 200
+    assert "Mark reviewed" in response.text
+    assert "Shortlist" not in response.text
+    assert "submitted cover letter" in response.text
+    assert "grad.dcit" in response.text
+
+
+def test_legal_transition_adds_history_and_notification(client, users, db):
+    listing = _create_listing(db, users)
+    application = _create_application(db, listing, users)
+    _login(client, "employer")
+
+    response = client.post(
+        f"/app/employer/applications/{application.id}/transition",
+        data={"action": "mark_reviewed"},
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 303
+    db.expire_all()
+    changed = db.get(Application, application.id)
+    assert changed.status == "reviewed"
+    assert db.exec(
+        select(StatusChange).where(
+            StatusChange.application_id == application.id
+        )
+    ).first() is not None
+    notification = db.exec(
+        select(Notification).where(
+            Notification.user_id == users["grad.dcit"]
+        )
+    ).first()
+    assert notification is not None
+
+    redirected = client.get(
+        f"/app/employer/listings/{listing.id}/applicants"
+    )
+    assert "Moved from submitted to reviewed" in redirected.text
+
+
+def test_stale_action_shows_exact_refusal_and_changes_nothing(client, users, db):
+    listing = _create_listing(db, users)
+    application = _create_application(db, listing, users)
+    _login(client, "employer")
+
+    first = client.post(
+        f"/app/employer/applications/{application.id}/transition",
+        data={"action": "mark_reviewed"},
+        follow_redirects=False,
+    )
+    assert first.status_code == 303
+
+    stale = client.post(
+        f"/app/employer/applications/{application.id}/transition",
+        data={"action": "mark_reviewed"},
+        follow_redirects=True,
+    )
+    assert stale.status_code == 200
+
+    db.expire_all()
+    assert db.get(Application, application.id).status == "reviewed"
+    assert (
+        "invalid transition from reviewed using action mark_reviewed"
+        in stale.text
+    )
+
+
+def test_employer2_cannot_view_or_change_owner_applications(client, users, db):
+    listing = _create_listing(db, users)
+    application = _create_application(db, listing, users)
+    _login(client, "employer2")
+
+    page = client.get(f"/app/employer/listings/{listing.id}/applicants")
+    assert page.status_code == 200
+    assert "forbidden" in page.text
+    assert "submitted cover letter" not in page.text
+    assert "Mark reviewed" not in page.text
+
+    response = client.post(
+        f"/app/employer/applications/{application.id}/transition",
+        data={"action": "mark_reviewed"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+
+    db.expire_all()
+    assert db.get(Application, application.id).status == "submitted"
+    redirected = client.get(
+        f"/app/employer/listings/{listing.id}/applicants"
+    )
+    assert (
+        "only the listing employer may transition applications"
+        in redirected.text
+    )
+
+
+def test_closed_listing_hides_submitted_and_reviewed_but_keeps_shortlisted(
+    client, users, db
+):
+    listing = _create_listing(
+        db,
+        users,
+        status="unpublished",
+    )
+    _create_application(db, listing, users, status="submitted")
+    _create_application(db, listing, users, status="reviewed")
+    _create_application(db, listing, users, status="shortlisted")
+    _login(client, "employer")
+
+    page = client.get(f"/app/employer/listings/{listing.id}/applicants")
+
+    assert page.status_code == 200
+    assert (
+        "Listing closed: this application can no longer be changed"
+        in page.text
+    )
+    assert "Reject" in page.text
+    assert "Hire" in page.text
+    assert "Mark reviewed" not in page.text
+    assert "Shortlist" not in page.text
+
+
+def test_graduate_opening_employer_listings_gets_401(client):
+    _login(client, "grad.dcit", "grad-dev")
+
+    response = client.get("/app/employer/listings")
+
+    assert response.status_code == 401
