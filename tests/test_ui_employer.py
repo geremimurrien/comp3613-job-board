@@ -97,6 +97,7 @@ def test_legal_transition_adds_history_and_notification(client, users, db):
         f"/app/employer/listings/{listing.id}/applicants"
     )
     assert "Moved from submitted to reviewed" in redirected.text
+    assert redirected.text.count("Moved from submitted to reviewed") == 1
     assert "Status history" in redirected.text
     assert "submitted" in redirected.text
     assert "reviewed" in redirected.text
@@ -169,22 +170,33 @@ def test_stale_action_shows_exact_refusal_and_changes_nothing(client, users, db)
     first = client.post(
         f"/app/employer/applications/{application.id}/transition",
         data={"action": "mark_reviewed"},
-        follow_redirects=False,
+        follow_redirects=True,
     )
-    assert first.status_code == 303
+    assert first.status_code == 200
+    assert first.text.count("Moved from submitted to reviewed") == 1
 
     stale = client.post(
         f"/app/employer/applications/{application.id}/transition",
         data={"action": "mark_reviewed"},
-        follow_redirects=True,
+        follow_redirects=False,
     )
-    assert stale.status_code == 200
+    assert stale.status_code == 303
+    assert stale.headers["location"] == (
+        f"/app/employer/listings/{listing.id}/applicants"
+    )
 
     db.expire_all()
     assert db.get(Application, application.id).status == "reviewed"
+    applicants_page = client.get(stale.headers["location"])
     assert (
         "invalid transition from reviewed using action mark_reviewed"
-        in stale.text
+        in applicants_page.text
+    )
+    assert (
+        applicants_page.text.count(
+            "invalid transition from reviewed using action mark_reviewed"
+        )
+        == 1
     )
 
 
@@ -196,6 +208,7 @@ def test_employer2_cannot_view_or_change_owner_applications(client, users, db):
     page = client.get(f"/app/employer/listings/{listing.id}/applicants")
     assert page.status_code == 200
     assert "forbidden" in page.text
+    assert page.text.count("forbidden") == 1
     assert "submitted cover letter" not in page.text
     assert "Mark reviewed" not in page.text
 

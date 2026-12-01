@@ -8,10 +8,6 @@
   <a class="btn btn-outline-secondary" href="/app/employer/listings">Back to listings</a>
 </div>
 
-{% if error %}
-<div class="alert alert-danger" role="alert">{{ error }}</div>
-{% endif %}
-
 {% if applicants %}
 {% for applicant in applicants %}
 <section class="card mb-4">

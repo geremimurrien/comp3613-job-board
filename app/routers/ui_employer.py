@@ -1,5 +1,3 @@
-from urllib.parse import quote
-
 from fastapi import Form, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 
@@ -93,11 +91,9 @@ async def employer_applicants_view(
     listing = listing_by_id(listing_id)
     result = applications.listing_applicants(user.id, listing_id)
     applicant_views = []
-    error = request.query_params.get("error")
 
-    if not result["ok"] and error is None:
-        error = result["error"]
-        flash(request, error, "danger")
+    if not result["ok"]:
+        flash(request, result["error"], "danger")
     elif result["ok"]:
         for applicant in result["applicants"]:
             history = application_history(applicant["id"])
@@ -131,7 +127,6 @@ async def employer_applicants_view(
             "user": user,
             "listing": listing,
             "applicants": applicant_views,
-            "error": error,
         },
     )
 
@@ -162,8 +157,6 @@ async def employer_application_transition(
 
     if listing is not None:
         redirect_url = f"/app/employer/listings/{listing.id}/applicants"
-        if not result["ok"]:
-            redirect_url += f"?error={quote(result['error'], safe='')}"
     else:
         redirect_url = "/app/employer/listings"
     return RedirectResponse(
