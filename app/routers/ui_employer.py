@@ -99,15 +99,9 @@ async def employer_applicants_view(
         error = result["error"]
         flash(request, error, "danger")
     elif result["ok"]:
-        closed_listing = listing is None or not listings.is_open(listing)
         for applicant in result["applicants"]:
             history = application_history(applicant["id"])
             allowed_actions = history["allowed_actions"]
-            if (
-                closed_listing
-                and applicant["status"] in {"submitted", "reviewed"}
-            ):
-                allowed_actions = []
 
             status_history = []
             for change in history["status_history"]:
@@ -124,7 +118,7 @@ async def employer_applicants_view(
                     "allowed_actions": allowed_actions,
                     "status_history": status_history,
                     "closed": (
-                        closed_listing
+                        not allowed_actions
                         and applicant["status"] in {"submitted", "reviewed"}
                     ),
                 }

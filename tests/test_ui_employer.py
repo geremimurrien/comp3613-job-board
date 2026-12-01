@@ -6,6 +6,7 @@ from app.models.application import Application
 from app.models.listing import Listing
 from app.models.notification import Notification
 from app.models.status_change import StatusChange
+from app.services.application_history import application_history
 
 
 def _login(client, username: str, password: str = "employer-dev") -> None:
@@ -96,6 +97,68 @@ def test_legal_transition_adds_history_and_notification(client, users, db):
         f"/app/employer/listings/{listing.id}/applicants"
     )
     assert "Moved from submitted to reviewed" in redirected.text
+    assert "Status history" in redirected.text
+    assert "submitted" in redirected.text
+    assert "reviewed" in redirected.text
+    assert "employer" in redirected.text
+
+
+def test_application_history_actions_respect_listing_open_state(users, db):
+    open_listing = _create_listing(db, users)
+    closed_listing = _create_listing(db, users, status="unpublished")
+    open_submitted = _create_application(
+        db, open_listing, users, status="submitted"
+    )
+    open_reviewed = _create_application(
+        db, open_listing, users, status="reviewed"
+    )
+    open_shortlisted = _create_application(
+        db, open_listing, users, status="shortlisted"
+    )
+    closed_submitted = _create_application(
+        db, closed_listing, users, status="submitted"
+    )
+    closed_reviewed = _create_application(
+        db, closed_listing, users, status="reviewed"
+    )
+    closed_shortlisted = _create_application(
+        db, closed_listing, users, status="shortlisted"
+    )
+
+    assert application_history(open_submitted.id)["allowed_actions"] == [
+        "mark_reviewed"
+    ]
+    assert application_history(open_reviewed.id)["allowed_actions"] == [
+        "shortlist"
+    ]
+    assert application_history(open_shortlisted.id)["allowed_actions"] == [
+        "reject",
+        "hire",
+    ]
+    assert application_history(closed_submitted.id)["allowed_actions"] == []
+    assert application_history(closed_reviewed.id)["allowed_actions"] == []
+    closed_history = application_history(closed_shortlisted.id)
+    assert closed_history["allowed_actions"] == ["reject", "hire"]
+    assert closed_history["status_history"] == []
+
+
+def test_application_history_has_no_actions_when_listing_is_missing(users, db):
+    application = Application(
+        listing_id=999999,
+        graduate_id=users["grad.dcit"],
+        cover_letter="Orphaned application",
+        resume_text="Test resume",
+        status="shortlisted",
+    )
+    db.add(application)
+    db.commit()
+    db.refresh(application)
+
+    history = application_history(application.id)
+
+    assert history["ok"] is True
+    assert history["allowed_actions"] == []
+    assert history["status_history"] == []
 
 
 def test_stale_action_shows_exact_refusal_and_changes_nothing(client, users, db):
