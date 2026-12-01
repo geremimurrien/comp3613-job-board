@@ -55,9 +55,13 @@ def my_applications_view(graduate_id: int) -> list[dict]:
 
     application_views.reverse()
     for application_view in application_views:
-        listing = listings_by_id[application_view["listing_id"]]
-        application_view["title"] = listing.title
-        application_view["company"] = listing.company
+        listing = listings_by_id.get(application_view["listing_id"])
+        if listing is None:
+            application_view["title"] = "Listing no longer available"
+            application_view["company"] = ""
+        else:
+            application_view["title"] = listing.title
+            application_view["company"] = listing.company
         application_view["status_history"] = application_history(
             application_view["id"]
         )["status_history"]

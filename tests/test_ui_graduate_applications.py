@@ -115,13 +115,33 @@ def test_applications_are_private_to_each_graduate(client, db) -> None:
     login(client, "grad.dcit")
     dcit_response = client.get("/app/applications")
     assert dcit_response.status_code == 200
-    assert "Unique private cover letter 84721" not in dcit_response.text
+    assert "Junior Software Engineer" not in dcit_response.text
 
     login(client, "grad.other")
     other_response = client.get("/app/applications")
     assert other_response.status_code == 200
     assert "Junior Software Engineer" in other_response.text
     assert "Expired Analyst Role" not in other_response.text
+
+
+def test_missing_listing_application_is_shown(client, db) -> None:
+    graduate = get_user(db, "grad.dcit")
+    db.add(
+        Application(
+            listing_id=999999,
+            graduate_id=graduate.id,
+            cover_letter="Application for a missing listing",
+            resume_text="Resume",
+            status="submitted",
+        )
+    )
+    db.commit()
+
+    login(client)
+    response = client.get("/app/applications")
+
+    assert response.status_code == 200
+    assert "Listing no longer available" in response.text
 
 
 def test_employer_cannot_open_graduate_applications(client) -> None:
