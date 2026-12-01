@@ -224,6 +224,23 @@ def test_external_listing_has_link_no_form_and_no_application(client, db) -> Non
     assert len(db.exec(select(Application)).all()) == len(before)
 
 
+def test_external_listing_rejects_javascript_url(client, db) -> None:
+    listing = db.exec(
+        select(Listing).where(Listing.title == "QA Intern")
+    ).one()
+    listing.status = "published"
+    listing.external_url = "javascript:alert(1)"
+    db.add(listing)
+    db.commit()
+
+    login(client)
+    response = client.get(f"/app/jobs/{listing.id}")
+
+    assert response.status_code == 200
+    assert 'href="javascript:' not in response.text
+    assert "The company link for this job is not available." in response.text
+
+
 def test_cover_letter_is_html_escaped(client, db) -> None:
     login(client)
     lid = listing_id(db, "Junior Software Engineer")
