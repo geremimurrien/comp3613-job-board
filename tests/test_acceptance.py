@@ -9,7 +9,7 @@ Seed data (app/seed.py):
   grad.dcit is subscribed.
 """
 
-from datetime import date, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from sqlmodel import select
@@ -205,7 +205,7 @@ class TestAC6Deadline:
         assert r.json()["detail"] == "listing is closed"
 
     def test_deadline_day_is_still_open_and_day_after_is_closed(self, client, users):
-        today = date.today()
+        today = datetime.now(timezone.utc).date()
         e, admin = users["employer"], users["admin"]
         today_id = submit(client, e, deadline=today.isoformat()).json()["listing_id"]
         past_id = submit(
