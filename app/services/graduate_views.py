@@ -4,6 +4,8 @@ from app.database import engine
 from app.models.application import Application
 from app.models.listing import Listing
 from app.models.subscription import Subscription
+from app.services import applications
+from app.services.application_history import application_history
 
 
 def is_subscribed(graduate_id: int) -> bool:
@@ -35,3 +37,28 @@ def active_application(
             )
             .order_by(Application.id)
         ).first()
+
+
+def my_applications_view(graduate_id: int) -> list[dict]:
+    application_views = applications.my_applications(graduate_id)
+    if not application_views:
+        return []
+
+    listing_ids = {application["listing_id"] for application in application_views}
+    with Session(engine) as session:
+        listings_by_id = {
+            listing.id: listing
+            for listing in session.exec(
+                select(Listing).where(Listing.id.in_(listing_ids))
+            ).all()
+        }
+
+    application_views.reverse()
+    for application_view in application_views:
+        listing = listings_by_id[application_view["listing_id"]]
+        application_view["title"] = listing.title
+        application_view["company"] = listing.company
+        application_view["status_history"] = application_history(
+            application_view["id"]
+        )["status_history"]
+    return application_views
