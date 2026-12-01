@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.models.status_change import StatusChange
 from sqlmodel import Session, select
 
 from app.database import engine
 from app.models.application import Application
+from app.models.listing import Listing
+from app.models.status_change import StatusChange
+from app.services import listings
 from app.services.application_states import (
     InvalidTransitionError,
     state_for,
@@ -35,6 +37,13 @@ def application_history(application_id: int) -> dict[str, Any]:
             except InvalidTransitionError:
                 continue
             allowed_actions.append(action)
+
+        listing = session.get(Listing, application.listing_id)
+        if listing is None or (
+            not listings.is_open(listing)
+            and application.status in {"submitted", "reviewed"}
+        ):
+            allowed_actions = []
 
         history = session.exec(
             select(StatusChange)

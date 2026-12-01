@@ -1,0 +1,43 @@
+{% extends "authenticated-base.html" %}
+
+{% block title %}My listings - HireBoard{% endblock %}
+
+{% block subpage_content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1>My listings</h1>
+  <a class="btn btn-primary" href="/app/employer/listings/new">New listing</a>
+</div>
+
+{% if listings %}
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Status</th>
+        <th>Deadline</th>
+        <th>Applicants</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for listing in listings %}
+      <tr>
+        <td>{{ listing.title }}</td>
+        <td>{{ listing.status }}</td>
+        <td>{{ listing.deadline }}</td>
+        <td>{{ listing.applicant_count }}</td>
+        <td>
+          <a class="btn btn-outline-secondary btn-sm" href="/app/employer/listings/{{ listing.id }}/applicants">
+            View applicants
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>You have no listings yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "authenticated-base.html" %}
+
+{% block title %}New listing - HireBoard{% endblock %}
+
+{% block subpage_content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1>New listing</h1>
+  <a class="btn btn-outline-secondary" href="/app/employer/listings">Back to listings</a>
+</div>
+
+<form method="post" action="/app/employer/listings/new" class="row g-3">
+  <div class="col-md-6">
+    <label class="form-label" for="title">Title</label>
+    <input class="form-control" id="title" name="title" value="{{ form.title if form else '' }}" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="company">Company</label>
+    <input class="form-control" id="company" name="company" value="{{ form.company if form else '' }}" required>
+  </div>
+  <div class="col-12">
+    <label class="form-label" for="description">Description</label>
+    <textarea class="form-control" id="description" name="description" rows="5" required>{{ form.description if form else '' }}</textarea>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="apply_mode">Apply mode</label>
+    <select class="form-select" id="apply_mode" name="apply_mode" required>
+      <option value="collect" {% if not form or form.apply_mode == 'collect' %}selected{% endif %}>Collect applications</option>
+      <option value="external" {% if form and form.apply_mode == 'external' %}selected{% endif %}>External link</option>
+    </select>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="external_url">External URL</label>
+    <input class="form-control" id="external_url" name="external_url" type="url" value="{{ form.external_url if form else '' }}">
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="deadline">Deadline</label>
+    <input class="form-control" id="deadline" name="deadline" type="date" value="{{ form.deadline if form else '' }}" required>
+  </div>
+  <div class="col-12">
+    <button class="btn btn-primary" type="submit">Submit listing</button>
+  </div>
+</form>
+{% endblock %}
