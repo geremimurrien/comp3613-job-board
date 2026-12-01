@@ -1,0 +1,64 @@
+{% extends "authenticated-base.html" %}
+{% block title %}{{ listing.title }} · HireBoard{% endblock %}
+
+{% block subpage_content %}
+<a class="btn btn-link px-0 mb-3" href="/app/jobs">&larr; Back to jobs</a>
+
+<article class="card mb-4">
+  <div class="card-body">
+    <h1 class="h2">{{ listing.title }}</h1>
+    <h2 class="h5 text-muted">{{ listing.company }}</h2>
+    <p class="mt-3">{{ listing.description }}</p>
+    <p class="small text-muted mb-0">Deadline: {{ listing.deadline }}</p>
+  </div>
+</article>
+
+{% if listing.apply_mode == "external" %}
+<div class="alert alert-secondary">
+  This job is hosted externally.
+</div>
+{% if listing.external_url and (listing.external_url.startswith("http://") or listing.external_url.startswith("https://")) %}
+<a class="btn btn-primary" href="{{ listing.external_url }}" target="_blank" rel="noopener noreferrer">
+  Apply on company website
+</a>
+{% else %}
+<p class="text-muted">The company link for this job is not available.</p>
+{% endif %}
+{% elif application %}
+<div class="card">
+  <div class="card-body">
+    <h2 class="h5">Your application</h2>
+    <p class="mb-0">Status: <span class="badge text-bg-info">{{ application.status }}</span></p>
+    {% if application.cover_letter %}
+    <div class="mt-3">
+      <h3 class="h6">Cover letter</h3>
+      <p class="mb-2">{{ application.cover_letter }}</p>
+    </div>
+    {% endif %}
+    {% if application.resume_text %}
+    <div>
+      <h3 class="h6">Resume</h3>
+      <p class="mb-0">{{ application.resume_text }}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body">
+    <h2 class="h5 mb-3">Apply for this job</h2>
+    <form method="post" action="/app/jobs/{{ listing.id }}/apply">
+      <div class="mb-3">
+        <label class="form-label" for="cover_letter">Cover letter</label>
+        <textarea class="form-control" id="cover_letter" name="cover_letter" rows="6" required>{{ cover_letter }}</textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="resume_text">Resume (optional)</label>
+        <textarea class="form-control" id="resume_text" name="resume_text" rows="5">{{ resume_text }}</textarea>
+      </div>
+      <button class="btn btn-primary" type="submit">Submit application</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
