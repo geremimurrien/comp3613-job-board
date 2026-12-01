@@ -24,6 +24,9 @@ from . import (
     logout,
     server_config,
     board,
+    ui_graduate,
+    ui_employer,
+    ui_admin,
 )
 
 api_router.include_router(board.router)
