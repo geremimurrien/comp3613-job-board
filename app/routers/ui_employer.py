@@ -113,10 +113,7 @@ async def employer_applicants_view(
                     "username": username_for_user(applicant["graduate_id"]),
                     "allowed_actions": allowed_actions,
                     "status_history": status_history,
-                    "closed": (
-                        not allowed_actions
-                        and applicant["status"] in {"submitted", "reviewed"}
-                    ),
+                    "closed": history["closed"],
                 }
             )
 

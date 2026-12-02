@@ -52,6 +52,20 @@ def is_open(listing: Listing) -> bool:
     return deadline >= datetime.now(timezone.utc).date()
 
 
+# Applications still at these stages are frozen once their listing closes:
+# the employer can no longer advance them and the graduate sees "closed".
+# Shortlisted applications stay actionable so a final hire/reject can be made.
+FROZEN_WHEN_CLOSED = frozenset({"submitted", "reviewed"})
+
+
+def is_frozen_by_closed_listing(listing: Listing | None, status: str) -> bool:
+    """True when an application at ``status`` can't change because its listing
+    is closed (unpublished, past its deadline) or no longer exists."""
+    return status in FROZEN_WHEN_CLOSED and (
+        listing is None or not is_open(listing)
+    )
+
+
 def list_pending_for_admin() -> list[dict[str, Any]]:
     with Session(engine) as session:
         rows = session.exec(
