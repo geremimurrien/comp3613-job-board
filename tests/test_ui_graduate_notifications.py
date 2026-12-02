@@ -29,11 +29,7 @@ def get_user(db, username: str) -> User:
     return db.exec(select(User).where(User.username == username)).one()
 
 
-def test_notifications_for_transition_publish_and_failed_transition(
-    client,
-    db,
-    users,
-) -> None:
+def _apply_and_mark_reviewed(client, db, users) -> int:
     login(client)
     listing = get_listing(db, "Junior Software Engineer")
     response = client.post(
@@ -56,7 +52,20 @@ def test_notifications_for_transition_publish_and_failed_transition(
         "mark_reviewed",
     )
     assert transition_result["ok"] is True
+    return application.id
 
+
+def test_status_change_notifies_graduate(client, db, users) -> None:
+    _apply_and_mark_reviewed(client, db, users)
+
+    response = client.get("/app/notifications")
+
+    assert response.status_code == 200
+    assert "changed from submitted to reviewed" in response.text
+
+
+def test_refused_transition_creates_no_notification(client, db, users) -> None:
+    application_id = _apply_and_mark_reviewed(client, db, users)
     before_failed_change = client.get("/app/notifications")
     assert before_failed_change.status_code == 200
     before_count = before_failed_change.text.count('class="list-group-item"')
@@ -64,13 +73,32 @@ def test_notifications_for_transition_publish_and_failed_transition(
 
     refused_result = transition_application(
         users["employer"],
-        application.id,
+        application_id,
         "hire",
     )
     assert refused_result["ok"] is False
     after_failed_change = client.get("/app/notifications")
     assert after_failed_change.text.count('class="list-group-item"') == before_count
 
+
+def test_publish_notifies_subscribed_graduate_only(client, db, users) -> None:
+    qa_intern = get_listing(db, "QA Intern")
+    publish_result = publish_listing(users["admin"], qa_intern.id)
+    assert publish_result["ok"] is True
+
+    login(client)
+    dcit_response = client.get("/app/notifications")
+    assert dcit_response.status_code == 200
+    assert "New job published: QA Intern" in dcit_response.text
+
+    login(client, "grad.other")
+    other_response = client.get("/app/notifications")
+    assert other_response.status_code == 200
+    assert "New job published: QA Intern" not in other_response.text
+
+
+def test_notifications_are_newest_first(client, db, users) -> None:
+    _apply_and_mark_reviewed(client, db, users)
     qa_intern = get_listing(db, "QA Intern")
     publish_result = publish_listing(users["admin"], qa_intern.id)
     assert publish_result["ok"] is True
@@ -82,6 +110,17 @@ def test_notifications_for_transition_publish_and_failed_transition(
     assert dcit_response.text.index("New job published: QA Intern") < (
         dcit_response.text.index("changed from submitted to reviewed")
     )
+
+
+def test_graduate_cannot_see_another_graduates_notifications(
+    client,
+    db,
+    users,
+) -> None:
+    _apply_and_mark_reviewed(client, db, users)
+    qa_intern = get_listing(db, "QA Intern")
+    publish_result = publish_listing(users["admin"], qa_intern.id)
+    assert publish_result["ok"] is True
 
     login(client, "grad.other")
     other_response = client.get("/app/notifications")
