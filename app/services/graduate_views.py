@@ -3,6 +3,7 @@ from sqlmodel import Session, select
 from app.database import engine
 from app.models.application import Application
 from app.models.listing import Listing
+from app.models.notification import Notification
 from app.models.subscription import Subscription
 from app.services import applications
 from app.services.application_history import application_history
@@ -66,3 +67,12 @@ def my_applications_view(graduate_id: int) -> list[dict]:
             application_view["id"]
         )["status_history"]
     return application_views
+
+
+def notifications_for(user_id: int) -> list[Notification]:
+    with Session(engine) as session:
+        return session.exec(
+            select(Notification)
+            .where(Notification.user_id == user_id)
+            .order_by(Notification.id.desc())
+        ).all()
