@@ -9,9 +9,25 @@ from app.services.graduate_views import (
     active_application,
     get_listing,
     is_subscribed,
+    my_applications_view,
 )
 from app.utilities.flash import flash
 from starlette import status
+
+
+@router.get("/app/applications", response_class=HTMLResponse)
+async def graduate_applications_view(
+    request: Request,
+    user: GraduateDep,
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="graduate/applications.html",
+        context={
+            "user": user,
+            "applications": my_applications_view(user.id),
+        },
+    )
 
 
 @router.get("/app/jobs", response_class=HTMLResponse)
