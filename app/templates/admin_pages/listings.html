@@ -1,0 +1,87 @@
+{% extends "authenticated-base.html" %}
+
+{% block title %}Review listings - HireBoard{% endblock %}
+
+{% block subpage_content %}
+<h1>Review listings</h1>
+
+<section aria-labelledby="pending-listings-heading" class="mb-4">
+  <h2 id="pending-listings-heading" class="h4">Pending listings</h2>
+  {% if pending_listings %}
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Company</th>
+          <th scope="col">Title</th>
+          <th scope="col">Deadline</th>
+          <th scope="col">Apply mode</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for listing in pending_listings %}
+        <tr>
+          <td>{{ listing.company|e }}</td>
+          <td>{{ listing.title|e }}</td>
+          <td>{{ listing.deadline|e }}</td>
+          <td>{{ listing.apply_mode|e }}</td>
+          <td>
+            <div class="d-flex flex-wrap gap-2">
+              <form method="post" action="/admin/listings/{{ listing.id }}/publish">
+                <button class="btn btn-primary btn-sm" type="submit">Publish</button>
+              </form>
+              <form method="post" action="/admin/listings/{{ listing.id }}/reject">
+                <button class="btn btn-outline-danger btn-sm" type="submit">Reject</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No pending listings.</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="open-listings-heading">
+  <h2 id="open-listings-heading" class="h4">Open published listings</h2>
+  {% if open_listings %}
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Company</th>
+          <th scope="col">Title</th>
+          <th scope="col">Deadline</th>
+          <th scope="col">Apply mode</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for listing in open_listings %}
+        <tr>
+          <td>{{ listing.company|e }}</td>
+          <td>{{ listing.title|e }}</td>
+          <td>{{ listing.deadline|e }}</td>
+          <td>{{ listing.apply_mode|e }}</td>
+          <td>
+            <div class="d-flex flex-wrap gap-2">
+              <form method="post" action="/admin/listings/{{ listing.id }}/unpublish">
+                <button class="btn btn-outline-secondary btn-sm" type="submit">Unpublish</button>
+              </form>
+              <a class="btn btn-outline-primary btn-sm" href="/admin/listings/{{ listing.id }}/export">Export applicants</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No open published listings.</p>
+  {% endif %}
+</section>
+{% endblock %}
