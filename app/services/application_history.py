@@ -39,10 +39,8 @@ def application_history(application_id: int) -> dict[str, Any]:
             allowed_actions.append(action)
 
         listing = session.get(Listing, application.listing_id)
-        if listing is None or (
-            not listings.is_open(listing)
-            and application.status in {"submitted", "reviewed"}
-        ):
+        frozen = listings.is_frozen_by_closed_listing(listing, application.status)
+        if listing is None or frozen:
             allowed_actions = []
 
         history = session.exec(
@@ -53,5 +51,6 @@ def application_history(application_id: int) -> dict[str, Any]:
         return {
             "ok": True,
             "allowed_actions": allowed_actions,
+            "closed": frozen,
             "status_history": [change.model_dump() for change in history],
         }

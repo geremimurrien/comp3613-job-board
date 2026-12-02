@@ -32,19 +32,7 @@ def apply(
         if listing is None:
             return {"ok": False, "error": "listing not found", "status_code": 404}
 
-        if hasattr(listing_service, "is_open"):
-            is_open = listing_service.is_open(listing)
-        else:
-            from datetime import date
-
-            try:
-                is_open = (
-                    listing.status == "published"
-                    and date.fromisoformat(listing.deadline) >= date.today()
-                )
-            except (TypeError, ValueError):
-                is_open = False
-        if not is_open:
+        if not listing_service.is_open(listing):
             return {"ok": False, "error": "listing is closed", "status_code": 400}
 
         if listing.apply_mode == "external":
@@ -104,24 +92,9 @@ def my_applications(graduate_id: int) -> list[dict[str, Any]]:
         for row in rows:
             view = row.model_dump()
             listing = session.get(Listing, row.listing_id)
-            if listing is None:
-                is_open = False
-            elif hasattr(listing_service, "is_open"):
-                is_open = listing_service.is_open(listing)
-            else:
-                from datetime import date
-
-                try:
-                    is_open = (
-                        listing.status == "published"
-                        and date.fromisoformat(listing.deadline) >= date.today()
-                    )
-                except (TypeError, ValueError):
-                    is_open = False
-
             view["display_status"] = (
                 "closed"
-                if not is_open and row.status in {"submitted", "reviewed"}
+                if listing_service.is_frozen_by_closed_listing(listing, row.status)
                 else row.status
             )
             results.append(view)
@@ -186,10 +159,7 @@ def transition_application(
                 "status_code": 403,
             }
 
-        if (
-            not listing_service.is_open(listing)
-            and application.status in {"submitted", "reviewed"}
-        ):
+        if listing_service.is_frozen_by_closed_listing(listing, application.status):
             return {
                 "ok": False,
                 "error": f"cannot change a {application.status} application when the listing is closed",
