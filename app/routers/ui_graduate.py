@@ -10,9 +10,25 @@ from app.services.graduate_views import (
     get_listing,
     is_subscribed,
     my_applications_view,
+    notifications_for,
 )
 from app.utilities.flash import flash
 from starlette import status
+
+
+@router.get("/app/notifications", response_class=HTMLResponse)
+async def graduate_notifications_view(
+    request: Request,
+    user: GraduateDep,
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="graduate/notifications.html",
+        context={
+            "user": user,
+            "notifications": notifications_for(user.id),
+        },
+    )
 
 
 @router.get("/app/applications", response_class=HTMLResponse)

@@ -1,0 +1,16 @@
+{% extends "authenticated-base.html" %}
+{% block title %}Notifications · HireBoard{% endblock %}
+
+{% block subpage_content %}
+<h1 class="h2 mb-4">Notifications</h1>
+
+{% if notifications %}
+<ul class="list-group">
+  {% for notification in notifications %}
+  <li class="list-group-item">{{ notification.message }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>You have no notifications yet</p>
+{% endif %}
+{% endblock %}
