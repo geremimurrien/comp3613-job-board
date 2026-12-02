@@ -65,7 +65,7 @@ def my_applications_view(graduate_id: int) -> list[dict]:
             application_view["company"] = listing.company
         application_view["status_history"] = application_history(
             application_view["id"]
-        )["status_history"]
+        ).get("status_history", [])
     return application_views
 
 
