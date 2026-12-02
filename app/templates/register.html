@@ -19,7 +19,20 @@
       </div>
       <div class="mb-3">
         <label class="form-label" for="password">Password</label>
-        <input class="form-control" type="password" id="password" name="password" required>
+        <div class="input-group">
+          <input class="form-control" type="password" id="password" name="password" required>
+          <button class="btn btn-outline-secondary" type="button" data-password-toggle aria-controls="password" aria-label="Show password" aria-pressed="false">
+            <svg data-password-eye xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+              <path d="M1 8s2.5-4.5 7-4.5S15 8 15 8s-2.5 4.5-7 4.5S1 8 1 8Z"/>
+              <circle cx="8" cy="8" r="2"/>
+            </svg>
+            <svg data-password-eye-slash class="d-none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+              <path d="M1 8s2.5-4.5 7-4.5S15 8 15 8s-2.5 4.5-7 4.5S1 8 1 8Z"/>
+              <circle cx="8" cy="8" r="2"/>
+              <path d="m2 2 12 12"/>
+            </svg>
+          </button>
+        </div>
       </div>
       <div class="d-grid gap-2 mb-3">
         <button class="btn btn-primary btn-lg" type="submit">Register</button>
@@ -32,4 +45,20 @@
     </form>
   </div>
 </div>
+{% endblock %}
+
+{% block external_js %}
+<script>
+  document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = document.getElementById(button.getAttribute("aria-controls"));
+      const visible = input.type === "password";
+      input.type = visible ? "text" : "password";
+      button.querySelector("[data-password-eye]").classList.toggle("d-none", visible);
+      button.querySelector("[data-password-eye-slash]").classList.toggle("d-none", !visible);
+      button.setAttribute("aria-label", `${visible ? "Hide" : "Show"} password`);
+      button.setAttribute("aria-pressed", String(visible));
+    });
+  });
+</script>
 {% endblock %}
