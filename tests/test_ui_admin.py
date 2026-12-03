@@ -16,9 +16,9 @@ def _login(client, username: str, password: str) -> None:
     assert response.status_code == 200
 
 
-def _create_listing(db, users, *, status="pending"):
+def _create_listing(db, users, *, status="pending", days_until_deadline=7):
     deadline = (
-        datetime.now(timezone.utc).date() + timedelta(days=7)
+        datetime.now(timezone.utc).date() + timedelta(days=days_until_deadline)
     ).isoformat()
     listing = Listing(
         employer_id=users["employer"],
@@ -139,6 +139,39 @@ def test_unpublish_removes_listing_from_open_published_section(
     assert listing.title not in page.text
 
 
+def test_expired_published_listing_is_displayed_as_closed(client, users, db):
+    listing = _create_listing(
+        db, users, status="published", days_until_deadline=-1
+    )
+    _login(client, "admin", "admin-dev")
+
+    response = client.get("/admin/listings")
+
+    assert response.status_code == 200
+    assert listing.title in response.text
+    company_cell = response.text.index(listing.company)
+    row_end = response.text.index("</tr>", company_cell)
+    assert "Closed" in response.text[company_cell:row_end]
+    assert f"/admin/listings/{listing.id}/unpublish" in response.text
+    assert f"/admin/listings/{listing.id}/export" in response.text
+
+
+def test_expired_published_listing_can_be_unpublished(client, users, db):
+    listing = _create_listing(
+        db, users, status="published", days_until_deadline=-1
+    )
+    _login(client, "admin", "admin-dev")
+
+    response = client.post(
+        f"/admin/listings/{listing.id}/unpublish",
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 303
+    db.expire_all()
+    assert db.get(Listing, listing.id).status == "unpublished"
+
+
 def test_non_admin_cannot_open_admin_listings(client):
     _login(client, "employer", "employer-dev")
 
@@ -182,3 +215,28 @@ def test_admin_can_export_applicants_as_json(client, users, db):
             "status": "submitted",
         }
     ]
+
+
+def test_admin_can_export_applicants_for_expired_published_listing(
+    client, users, db
+):
+    listing = _create_listing(
+        db, users, status="published", days_until_deadline=-1
+    )
+    application = Application(
+        listing_id=listing.id,
+        graduate_id=users["grad.dcit"],
+        cover_letter="Expired listing cover letter",
+        resume_text="Expired listing resume",
+        status="submitted",
+    )
+    db.add(application)
+    db.commit()
+    db.refresh(application)
+    _login(client, "admin", "admin-dev")
+
+    response = client.get(f"/admin/listings/{listing.id}/export")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/json")
+    assert response.json()[0]["cover_letter"] == "Expired listing cover letter"

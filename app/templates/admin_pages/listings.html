@@ -22,10 +22,10 @@
       <tbody>
         {% for listing in pending_listings %}
         <tr>
-          <td>{{ listing.company|e }}</td>
-          <td>{{ listing.title|e }}</td>
-          <td>{{ listing.deadline|e }}</td>
-          <td>{{ listing.apply_mode|e }}</td>
+          <td>{{ listing.company }}</td>
+          <td>{{ listing.title }}</td>
+          <td>{{ listing.deadline }}</td>
+          <td>{{ listing.apply_mode }}</td>
           <td>
             <div class="d-flex flex-wrap gap-2">
               <form method="post" action="/admin/listings/{{ listing.id }}/publish">
@@ -46,9 +46,9 @@
   {% endif %}
 </section>
 
-<section aria-labelledby="open-listings-heading">
-  <h2 id="open-listings-heading" class="h4">Open published listings</h2>
-  {% if open_listings %}
+<section aria-labelledby="published-listings-heading">
+  <h2 id="published-listings-heading" class="h4">Published listings</h2>
+  {% if published_listings %}
   <div class="table-responsive">
     <table class="table table-striped align-middle">
       <thead>
@@ -61,12 +61,17 @@
         </tr>
       </thead>
       <tbody>
-        {% for listing in open_listings %}
+        {% for listing in published_listings %}
         <tr>
-          <td>{{ listing.company|e }}</td>
-          <td>{{ listing.title|e }}</td>
-          <td>{{ listing.deadline|e }}</td>
-          <td>{{ listing.apply_mode|e }}</td>
+          <td>{{ listing.company }}</td>
+          <td>{{ listing.title }}</td>
+          <td>
+            {{ listing.deadline }}
+            {% if not listing.is_open %}
+            <span class="badge text-bg-secondary">Closed</span>
+            {% endif %}
+          </td>
+          <td>{{ listing.apply_mode }}</td>
           <td>
             <div class="d-flex flex-wrap gap-2">
               <form method="post" action="/admin/listings/{{ listing.id }}/unpublish">
@@ -81,7 +86,7 @@
     </table>
   </div>
   {% else %}
-  <p>No open published listings.</p>
+  <p>No published listings.</p>
   {% endif %}
 </section>
 {% endblock %}
