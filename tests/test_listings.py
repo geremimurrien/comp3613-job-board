@@ -107,6 +107,37 @@ def test_is_open_returns_false_for_invalid_deadline():
     assert listings.is_open(listing) is False
 
 
+def _rule_listing(status, deadline):
+    return Listing(
+        employer_id=2,
+        title="Developer",
+        company="Example Co",
+        description="Build software",
+        apply_mode="collect",
+        deadline=deadline.isoformat(),
+        status=status,
+    )
+
+
+@pytest.mark.parametrize(
+    "app_status", ["submitted", "reviewed", "shortlisted", "rejected", "hired"]
+)
+@pytest.mark.parametrize(
+    ("listing", "listing_closed"),
+    [
+        (_rule_listing("published", TODAY + timedelta(days=1)), False),
+        (_rule_listing("published", TODAY - timedelta(days=1)), True),
+        (_rule_listing("unpublished", TODAY + timedelta(days=1)), True),
+        (None, True),
+    ],
+    ids=["open", "expired", "unpublished", "missing"],
+)
+def test_is_frozen_by_closed_listing(listing, listing_closed, app_status):
+    expected = listing_closed and app_status in {"submitted", "reviewed"}
+
+    assert listings.is_frozen_by_closed_listing(listing, app_status) is expected
+
+
 def test_list_jobs_returns_only_open_listings(listing_db):
     with Session(listing_db) as session:
         open_listing = add_listing(session, status="published")
