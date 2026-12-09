@@ -3,7 +3,7 @@
 {% block title %}My listings - HireBoard{% endblock %}
 
 {% block subpage_content %}
-<div class="d-flex align-items-center justify-content-between mb-3">
+<div class="page-header employer-listings-header">
   <h1>My listings</h1>
   <a class="btn btn-primary" href="/app/employer/listings/new">New listing</a>
 </div>
@@ -24,7 +24,7 @@
       {% for listing in listings %}
       <tr>
         <td>{{ listing.title }}</td>
-        <td>{{ listing.status }}</td>
+        <td><span class="status-badge status-badge--{{ listing.status }}">{{ listing.status }}</span></td>
         <td>{{ listing.deadline }}</td>
         <td>{{ listing.applicant_count }}</td>
         <td>
@@ -38,6 +38,8 @@
   </table>
 </div>
 {% else %}
-<p>You have no listings yet.</p>
+<div class="employer-empty-state">
+  <p>You have no listings yet.</p>
+</div>
 {% endif %}
 {% endblock %}
