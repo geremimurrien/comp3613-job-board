@@ -15,7 +15,7 @@
     <h2 class="h5">{{ applicant.username }}</h2>
     <p><strong>Cover letter:</strong></p>
     <p>{{ applicant.cover_letter }}</p>
-    <p><strong>Current status:</strong> {{ applicant.status }}</p>
+    <p><strong>Current status:</strong> <span class="status-badge status-badge--{{ applicant.status }}">{{ applicant.status }}</span></p>
 
     {% if applicant.status in ['rejected', 'hired'] %}
     <p><strong>Final decision</strong></p>
@@ -26,7 +26,7 @@
       {% for action in applicant.allowed_actions %}
       <form method="post" action="/app/employer/applications/{{ applicant.id }}/transition">
         <input type="hidden" name="action" value="{{ action }}">
-        <button class="btn btn-primary btn-sm" type="submit">
+        <button class="btn {% if action == 'hire' %}btn-success{% elif action == 'reject' %}btn-outline-danger{% else %}btn-primary{% endif %} btn-sm" type="submit">
           {% if action == 'mark_reviewed' %}Mark reviewed
           {% elif action == 'shortlist' %}Shortlist
           {% elif action == 'reject' %}Reject
@@ -54,8 +54,8 @@
           {% for change in applicant.status_history %}
           <tr>
             <td>{{ change.changed_at|local_dt }}</td>
-            <td>{{ change.from_status }}</td>
-            <td>{{ change.to_status }}</td>
+            <td><span class="status-badge status-badge--{{ change.from_status }}">{{ change.from_status }}</span></td>
+            <td><span class="status-badge status-badge--{{ change.to_status }}">{{ change.to_status }}</span></td>
             <td>{{ change.actor_username }}</td>
           </tr>
           {% endfor %}

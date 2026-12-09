@@ -68,7 +68,7 @@
           <td>
             {{ listing.deadline }}
             {% if not listing.is_open %}
-            <span class="badge text-bg-secondary">Closed</span>
+            <span class="status-badge status-badge--closed">Closed</span>
             {% endif %}
           </td>
           <td>{{ listing.apply_mode }}</td>

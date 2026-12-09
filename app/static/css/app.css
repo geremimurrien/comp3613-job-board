@@ -750,3 +750,49 @@ a {
   --bs-btn-active-bg: #b91c1c;
   --bs-btn-active-border-color: #b91c1c;
 }
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.status-badge--submitted,
+.status-badge--unpublished,
+.status-badge--closed {
+  color: #475569;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.status-badge--reviewed {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.status-badge--shortlisted,
+.status-badge--pending {
+  color: #92400e;
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+
+.status-badge--rejected {
+  color: #b91c1c;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.status-badge--hired,
+.status-badge--published {
+  color: #166534;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
