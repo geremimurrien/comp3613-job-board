@@ -30,7 +30,7 @@
           <tbody>
             {% for change in application.status_history %}
             <tr>
-              <td>{{ change.changed_at.strftime("%Y-%m-%d") }}</td>
+              <td>{{ change.changed_at|local_dt }}</td>
               <td>{{ change.from_status }}</td>
               <td>{{ change.to_status }}</td>
             </tr>
