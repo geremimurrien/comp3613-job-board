@@ -6,14 +6,12 @@
 <h1>Graduate home</h1>
 <p>Find job opportunities, manage your applications, and check your notifications.</p>
 <div class="app-actions">
-  <a href="/docs">Open API docs</a>
   <a class="secondary" href="/app/jobs">Browse jobs</a>
 </div>
 {% elif user.role == 'employer' %}
 <h1>Employer home</h1>
 <p>Manage your job listings and review applicants.</p>
 <div class="app-actions">
-  <a href="/docs">Open API docs</a>
   <a class="secondary" href="/app/employer/listings">My listings</a>
 </div>
 {% endif %}
