@@ -53,7 +53,7 @@
         <tbody>
           {% for change in applicant.status_history %}
           <tr>
-            <td>{{ change.changed_at }}</td>
+            <td>{{ change.changed_at|local_dt }}</td>
             <td>{{ change.from_status }}</td>
             <td>{{ change.to_status }}</td>
             <td>{{ change.actor_username }}</td>

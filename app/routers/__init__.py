@@ -2,6 +2,7 @@ from fastapi import APIRouter
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from app.utilities.flash import get_flashed_messages
+from app.utilities.timefmt import format_local_datetime
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from app.config import get_settings
 
@@ -11,6 +12,7 @@ template_env = Environment(
     autoescape=select_autoescape(["html"]),
 )
 template_env.globals['get_flashed_messages'] = get_flashed_messages
+template_env.filters["local_dt"] = format_local_datetime
 templates = Jinja2Templates(env=template_env)
 static_files = StaticFiles(directory="app/static")
 
