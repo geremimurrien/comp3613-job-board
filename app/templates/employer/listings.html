@@ -24,7 +24,7 @@
       {% for listing in listings %}
       <tr>
         <td>{{ listing.title }}</td>
-        <td>{{ listing.status }}</td>
+        <td><span class="status-badge status-badge--{{ listing.status }}">{{ listing.status }}</span></td>
         <td>{{ listing.deadline }}</td>
         <td>{{ listing.applicant_count }}</td>
         <td>
