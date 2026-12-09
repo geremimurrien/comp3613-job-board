@@ -796,3 +796,131 @@ a {
   background: #f0fdf4;
   border-color: #bbf7d0;
 }
+
+/* Employer pages */
+.employer-listings-header,
+.employer-applicants-header {
+  margin-bottom: var(--space-5);
+}
+
+.employer-empty-state {
+  padding: var(--space-6);
+  text-align: center;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--surface-radius);
+  background: var(--card-surface);
+}
+
+.employer-empty-state p {
+  margin: 0;
+}
+
+.employer-form-card {
+  max-width: 48rem;
+}
+
+.employer-form-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.employer-form-actions .btn-link {
+  color: var(--brand-muted);
+  text-decoration: none;
+}
+
+.employer-form-actions .btn-link:hover {
+  color: var(--brand-ink);
+  text-decoration: underline;
+}
+
+.employer-applicant-card {
+  overflow: hidden;
+}
+
+.employer-applicant-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.employer-applicant-avatar {
+  display: inline-flex;
+  flex: 0 0 3rem;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  color: var(--brand-accent-ink);
+  background: var(--brand-lime);
+  border: 1px solid #84cc16;
+  border-radius: 50%;
+  font-family: var(--brand-font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.employer-applicant-title {
+  min-width: 0;
+}
+
+.employer-cover-letter {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: var(--surface-radius);
+}
+
+.employer-cover-letter-label,
+.employer-cover-letter-text {
+  margin: 0;
+}
+
+.employer-cover-letter-text {
+  margin-top: var(--space-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.employer-callout {
+  margin: var(--space-4) 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--surface-radius);
+  border-left-width: 0.25rem;
+}
+
+.employer-callout-muted {
+  color: var(--brand-muted);
+  background: #f8fafc;
+  border-left-color: #94a3b8;
+}
+
+.employer-callout-warning {
+  color: #92400e;
+  background: #fffbeb;
+  border-color: #fde68a;
+  border-left-color: var(--color-warning);
+}
+
+.employer-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+
+.employer-status-history-heading {
+  margin: var(--space-5) 0 var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-color);
+  font-family: var(--brand-font-display);
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}

@@ -3,26 +3,38 @@
 {% block title %}Applicants - HireBoard{% endblock %}
 
 {% block subpage_content %}
-<div class="d-flex align-items-center justify-content-between mb-3">
+<div class="page-header employer-applicants-header">
   <h1>{% if listing %}Applicants for {{ listing.title }}{% else %}Applicants{% endif %}</h1>
   <a class="btn btn-outline-secondary" href="/app/employer/listings">Back to listings</a>
 </div>
 
 {% if applicants %}
 {% for applicant in applicants %}
-<section class="card mb-4">
+<section class="card employer-applicant-card mb-4">
   <div class="card-body">
-    <h2 class="h5">{{ applicant.username }}</h2>
-    <p><strong>Cover letter:</strong></p>
-    <p>{{ applicant.cover_letter }}</p>
-    <p><strong>Current status:</strong> <span class="status-badge status-badge--{{ applicant.status }}">{{ applicant.status }}</span></p>
+    <div class="employer-applicant-heading">
+      <div class="employer-applicant-avatar" aria-hidden="true">{{ applicant.username[0]|upper }}</div>
+      <div class="employer-applicant-title">
+        <h2 class="h5 mb-1">{{ applicant.username }}</h2>
+        <p class="mb-0"><strong>Current status:</strong> <span class="status-badge status-badge--{{ applicant.status }}">{{ applicant.status }}</span></p>
+      </div>
+    </div>
+
+    <div class="employer-cover-letter">
+      <p class="employer-cover-letter-label"><strong>Cover letter:</strong></p>
+      <p class="employer-cover-letter-text">{{ applicant.cover_letter }}</p>
+    </div>
 
     {% if applicant.status in ['rejected', 'hired'] %}
-    <p><strong>Final decision</strong></p>
+    <div class="employer-callout employer-callout-muted">
+      <strong>Final decision</strong>
+    </div>
     {% elif applicant.closed %}
-    <p><strong>Listing closed: this application can no longer be changed</strong></p>
+    <div class="employer-callout employer-callout-warning">
+      <strong>Listing closed: this application can no longer be changed</strong>
+    </div>
     {% elif applicant.allowed_actions %}
-    <div class="d-flex flex-wrap gap-2">
+    <div class="employer-action-row">
       {% for action in applicant.allowed_actions %}
       <form method="post" action="/app/employer/applications/{{ applicant.id }}/transition">
         <input type="hidden" name="action" value="{{ action }}">
@@ -38,7 +50,7 @@
     </div>
     {% endif %}
 
-    <h3 class="h6 mt-4">Status history</h3>
+    <h3 class="employer-status-history-heading">Status history</h3>
     {% if applicant.status_history %}
     <div class="table-responsive">
       <table class="table table-sm">
