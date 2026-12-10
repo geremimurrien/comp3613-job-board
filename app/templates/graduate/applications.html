@@ -2,24 +2,30 @@
 {% block title %}My applications · HireBoard{% endblock %}
 
 {% block subpage_content %}
-<h1 class="h2 mb-4">My applications</h1>
+<header class="page-header graduate-applications-header">
+  <h1 class="h2">My applications</h1>
+</header>
 
 {% if applications %}
-<div class="d-flex flex-column gap-3">
+<div class="d-flex flex-column gap-4 graduate-applications-list">
   {% for application in applications %}
-  <article class="card">
+  <article class="card graduate-application-card">
     <div class="card-body">
-      <h2 class="h5 card-title">{{ application.title }}</h2>
-      <p class="card-subtitle text-muted">{{ application.company }}</p>
-      <p class="mt-3 mb-4">
-        Status:
-        <span class="status-badge status-badge--{{ application.display_status }}">{{ application.display_status }}</span>
-      </p>
+      <header class="graduate-application-heading">
+        <div>
+          <h2 class="h5 card-title">{{ application.title }}</h2>
+          <p class="card-subtitle text-muted">{{ application.company }}</p>
+        </div>
+        <p class="graduate-application-status">
+          Status:
+          <span class="status-badge status-badge--{{ application.display_status }}">{{ application.display_status }}</span>
+        </p>
+      </header>
 
-      <h3 class="h6">Status history</h3>
+      <h3 class="h6 graduate-status-history-heading">Status history</h3>
       {% if application.status_history %}
       <div class="table-responsive">
-        <table class="table table-sm mb-0">
+        <table class="table table-sm mb-0 graduate-status-history">
           <thead>
             <tr>
               <th scope="col">Date</th>
@@ -39,14 +45,17 @@
         </table>
       </div>
       {% else %}
-      <p class="text-muted mb-0">No status changes yet</p>
+      <p class="text-muted mb-0 graduate-no-status-changes">No status changes yet</p>
       {% endif %}
     </div>
   </article>
   {% endfor %}
 </div>
 {% else %}
-<p>You have not applied for any jobs yet</p>
-<a class="btn btn-primary" href="/app/jobs">Browse jobs</a>
+<div class="graduate-empty-state">
+  <h2 class="h5">Your applications will appear here</h2>
+  <p>You have not applied for any jobs yet</p>
+  <a class="btn btn-primary" href="/app/jobs">Browse jobs</a>
+</div>
 {% endif %}
 {% endblock %}
