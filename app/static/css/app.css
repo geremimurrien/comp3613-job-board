@@ -1160,3 +1160,114 @@ a {
     flex-direction: column;
   }
 }
+
+/* Admin pages */
+.admin-listing-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.admin-listing-section {
+  overflow: hidden;
+}
+
+.admin-listing-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.admin-listing-heading h2 {
+  margin: 0;
+}
+
+.admin-count-badge {
+  display: inline-flex;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15rem 0.55rem;
+  color: #3f6212;
+  background: #f0fdf4;
+  border: 1px solid #d9f99d;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.admin-listing-section .table-responsive {
+  margin-top: var(--space-2);
+}
+
+.admin-listing-section form {
+  margin: 0;
+}
+
+.admin-listing-empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--brand-muted);
+  border: 1px dashed var(--border-color);
+  border-radius: 0.45rem;
+  background: #f8fafc;
+}
+
+.admin-quick-actions {
+  margin-top: var(--space-5);
+}
+
+.admin-quick-action {
+  color: var(--brand-ink);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.admin-quick-action:hover,
+.admin-quick-action:focus-visible {
+  color: var(--brand-ink);
+  border-color: #a3e635;
+  box-shadow: 0 0.55rem 1.5rem rgba(15, 23, 42, 0.1);
+  transform: translateY(-2px);
+}
+
+.admin-quick-action:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+
+.admin-quick-action .card-body {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.admin-quick-action-icon {
+  grid-row: span 2;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.3rem;
+  color: #3f6212;
+  background: #f0fdf4;
+  border: 1px solid #d9f99d;
+  border-radius: 0.55rem;
+}
+
+.admin-quick-action h2 {
+  margin: 0;
+}
+
+.admin-quick-action p {
+  grid-column: 2;
+  margin: var(--space-2) 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-quick-action {
+    transition: none;
+  }
+}
