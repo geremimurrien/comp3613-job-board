@@ -4,7 +4,28 @@
 {% block subpage_content %}
 <h1>Admin</h1>
 <p>Review submitted listings, publish approved opportunities, and manage applicant exports.</p>
-<div class="app-actions">
-  <a class="secondary" href="/admin/listings">Listings</a>
+<div class="row g-4 admin-quick-actions">
+  <div class="col-md-6">
+    <a class="card h-100 text-decoration-none admin-quick-action" href="/admin/listings">
+      <div class="card-body">
+        <svg class="admin-quick-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13ZM8 8h8M8 12h8M8 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <h2 class="h5">Review pending listings</h2>
+        <p>Check new submissions and decide which opportunities to publish.</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-6">
+    <a class="card h-100 text-decoration-none admin-quick-action" href="/admin/listings">
+      <div class="card-body">
+        <svg class="admin-quick-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="m5 12 4 4L19 6M4 4h16v16H4z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <h2 class="h5">Manage published listings</h2>
+        <p>Review active opportunities and export their applicant lists.</p>
+      </div>
+    </a>
+  </div>
 </div>
 {% endblock %}
