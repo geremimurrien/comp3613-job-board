@@ -5,12 +5,19 @@
 <h1 class="h2 mb-4">Notifications</h1>
 
 {% if notifications %}
-<ul class="list-group">
+<ul class="list-group graduate-notifications-list">
   {% for notification in notifications %}
-  <li class="list-group-item">{{ notification.message }}</li>
+  <li class="list-group-item graduate-notification-item">
+    <svg class="graduate-notification-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <p class="graduate-notification-message">{{ notification.message }}</p>
+  </li>
   {% endfor %}
 </ul>
 {% else %}
-<p>You have no notifications yet</p>
+<div class="graduate-empty-state">
+  <p>You have no notifications yet</p>
+</div>
 {% endif %}
 {% endblock %}

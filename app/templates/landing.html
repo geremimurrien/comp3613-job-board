@@ -28,7 +28,7 @@
       {% if user_logged_in %}
       <a class="btn-landing btn-landing-primary" href="{{ app_home }}">Continue</a>
       {% else %}
-      <a class="btn-landing btn-landing-primary" href="{{ url_for('register_view') }}">Create account</a>
+      <a class="btn-landing btn-landing-primary" href="{{ url_for('register_view') }}">Create an account</a>
       <a class="btn-landing btn-landing-ghost" href="{{ url_for('login_view') }}">Sign in</a>
       {% endif %}
     </div>

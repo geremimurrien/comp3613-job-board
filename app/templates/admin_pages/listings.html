@@ -5,88 +5,100 @@
 {% block subpage_content %}
 <h1>Review listings</h1>
 
-<section aria-labelledby="pending-listings-heading" class="mb-4">
-  <h2 id="pending-listings-heading" class="h4">Pending listings</h2>
-  {% if pending_listings %}
-  <div class="table-responsive">
-    <table class="table table-striped align-middle">
-      <thead>
-        <tr>
-          <th scope="col">Company</th>
-          <th scope="col">Title</th>
-          <th scope="col">Deadline</th>
-          <th scope="col">Apply mode</th>
-          <th scope="col">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for listing in pending_listings %}
-        <tr>
-          <td>{{ listing.company }}</td>
-          <td>{{ listing.title }}</td>
-          <td>{{ listing.deadline }}</td>
-          <td>{{ listing.apply_mode }}</td>
-          <td>
-            <div class="d-flex flex-wrap gap-2">
-              <form method="post" action="/admin/listings/{{ listing.id }}/publish">
-                <button class="btn btn-primary btn-sm" type="submit">Publish</button>
-              </form>
-              <form method="post" action="/admin/listings/{{ listing.id }}/reject">
-                <button class="btn btn-outline-danger btn-sm" type="submit">Reject</button>
-              </form>
-            </div>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <p>No pending listings.</p>
-  {% endif %}
-</section>
+<div class="admin-listing-sections">
+  <section aria-labelledby="pending-listings-heading" class="card admin-listing-section">
+    <div class="card-body">
+      <div class="admin-listing-heading">
+        <h2 id="pending-listings-heading" class="h4">Pending listings</h2>
+        <span class="admin-count-badge">{{ pending_listings|length }}</span>
+      </div>
+      {% if pending_listings %}
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Company</th>
+              <th scope="col">Title</th>
+              <th scope="col">Deadline</th>
+              <th scope="col">Apply mode</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for listing in pending_listings %}
+            <tr>
+              <td>{{ listing.company }}</td>
+              <td>{{ listing.title }}</td>
+              <td>{{ listing.deadline }}</td>
+              <td>{{ listing.apply_mode }}</td>
+              <td>
+                <div class="d-flex flex-wrap gap-2">
+                  <form method="post" action="/admin/listings/{{ listing.id }}/publish">
+                    <button class="btn btn-success btn-sm" type="submit">Publish</button>
+                  </form>
+                  <form method="post" action="/admin/listings/{{ listing.id }}/reject">
+                    <button class="btn btn-outline-danger btn-sm" type="submit">Reject</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="admin-listing-empty">No pending listings.</p>
+      {% endif %}
+    </div>
+  </section>
 
-<section aria-labelledby="published-listings-heading">
-  <h2 id="published-listings-heading" class="h4">Published listings</h2>
-  {% if published_listings %}
-  <div class="table-responsive">
-    <table class="table table-striped align-middle">
-      <thead>
-        <tr>
-          <th scope="col">Company</th>
-          <th scope="col">Title</th>
-          <th scope="col">Deadline</th>
-          <th scope="col">Apply mode</th>
-          <th scope="col">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for listing in published_listings %}
-        <tr>
-          <td>{{ listing.company }}</td>
-          <td>{{ listing.title }}</td>
-          <td>
-            {{ listing.deadline }}
-            {% if not listing.is_open %}
-            <span class="badge text-bg-secondary">Closed</span>
-            {% endif %}
-          </td>
-          <td>{{ listing.apply_mode }}</td>
-          <td>
-            <div class="d-flex flex-wrap gap-2">
-              <form method="post" action="/admin/listings/{{ listing.id }}/unpublish">
-                <button class="btn btn-outline-secondary btn-sm" type="submit">Unpublish</button>
-              </form>
-              <a class="btn btn-outline-primary btn-sm" href="/admin/listings/{{ listing.id }}/export">Export applicants</a>
-            </div>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <p>No published listings.</p>
-  {% endif %}
-</section>
+  <section aria-labelledby="published-listings-heading" class="card admin-listing-section">
+    <div class="card-body">
+      <div class="admin-listing-heading">
+        <h2 id="published-listings-heading" class="h4">Published listings</h2>
+        <span class="admin-count-badge">{{ published_listings|length }}</span>
+      </div>
+      {% if published_listings %}
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Company</th>
+              <th scope="col">Title</th>
+              <th scope="col">Deadline</th>
+              <th scope="col">Apply mode</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for listing in published_listings %}
+            <tr>
+              <td>{{ listing.company }}</td>
+              <td>{{ listing.title }}</td>
+              <td>
+                {{ listing.deadline }}
+                {% if not listing.is_open %}
+                <span class="status-badge status-badge--closed">Closed</span>
+                {% endif %}
+              </td>
+              <td>{{ listing.apply_mode }}</td>
+              <td>
+                <div class="d-flex flex-wrap gap-2">
+                  <form method="post" action="/admin/listings/{{ listing.id }}/unpublish">
+                    <button class="btn btn-outline-secondary btn-sm" type="submit">Unpublish</button>
+                  </form>
+                  <a class="btn btn-outline-primary btn-sm" href="/admin/listings/{{ listing.id }}/export">Export applicants</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="admin-listing-empty">No published listings.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
 {% endblock %}
