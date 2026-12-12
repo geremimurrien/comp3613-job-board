@@ -36,7 +36,7 @@
       </div>
       <div class="col-md-6">
         <label class="form-label" for="deadline">Deadline</label>
-        <input class="form-control" id="deadline" name="deadline" type="date" value="{{ form.deadline if form else '' }}" required>
+        <input class="form-control" id="deadline" name="deadline" type="date" value="{{ form.deadline if form else '' }}" min="{{ today }}" required>
         <div class="form-text">Applicants can apply until this date</div>
       </div>
       <div class="col-12 employer-form-actions">

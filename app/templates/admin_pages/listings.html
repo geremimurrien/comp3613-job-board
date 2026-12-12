@@ -1,12 +1,16 @@
 {% extends "authenticated-base.html" %}
 
-{% block title %}Review listings - HireBoard{% endblock %}
+{% block title %}{% if view == "pending" %}Pending review{% elif view == "published" %}Published listings{% else %}Review listings{% endif %} - HireBoard{% endblock %}
 
 {% block subpage_content %}
-<h1>Review listings</h1>
+<h1>{% if view == "pending" %}Pending review{% elif view == "published" %}Published listings{% else %}Review listings{% endif %}</h1>
+{% if view %}
+<p><a href="/admin/listings">View all listings</a></p>
+{% endif %}
 
 <div class="admin-listing-sections">
-  <section aria-labelledby="pending-listings-heading" class="card admin-listing-section">
+  {% if not view or view == "pending" %}
+  <section id="pending-listings" aria-labelledby="pending-listings-heading" class="card admin-listing-section">
     <div class="card-body">
       <div class="admin-listing-heading">
         <h2 id="pending-listings-heading" class="h4">Pending listings</h2>
@@ -51,8 +55,10 @@
       {% endif %}
     </div>
   </section>
+  {% endif %}
 
-  <section aria-labelledby="published-listings-heading" class="card admin-listing-section">
+  {% if not view or view == "published" %}
+  <section id="published-listings" aria-labelledby="published-listings-heading" class="card admin-listing-section">
     <div class="card-body">
       <div class="admin-listing-heading">
         <h2 id="published-listings-heading" class="h4">Published listings</h2>
@@ -100,5 +106,6 @@
       {% endif %}
     </div>
   </section>
+  {% endif %}
 </div>
 {% endblock %}

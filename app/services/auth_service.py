@@ -14,10 +14,18 @@ class AuthService:
         access_token = create_access_token(data={"sub": f"{user.id}", "role": user.role})
         return access_token
 
-    def register_user(self, username: str, email: str, password: str):
+    def register_user(
+        self, username: str, email: str, password: str, role: Optional[str] = None
+    ):
+        if role is None:
+            role = "regular_user"
+        elif role not in {"graduate", "employer"}:
+            role = "graduate"
+
         new_user = RegularUserCreate(
             username=username, 
             email=email, 
-            password=encrypt_password(password)
+            password=encrypt_password(password),
+            role=role,
         )
         return self.user_repo.create(new_user)

@@ -1,6 +1,10 @@
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 _TRINIDAD_TIMEZONE = timezone(timedelta(hours=-4))
+
+
+def trinidad_today() -> date:
+    return datetime.now(_TRINIDAD_TIMEZONE).date()
 
 
 def format_local_datetime(value: datetime | str | None) -> str:

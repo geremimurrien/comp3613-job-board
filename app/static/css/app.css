@@ -18,7 +18,7 @@
   --card-surface: #fff;
   --border-color: #e2e8f0;
   --muted-text: var(--brand-muted);
-  --color-success: #16a34a;
+  --color-success: #15803d;
   --color-danger: #dc2626;
   --color-warning: #d97706;
   --color-info: #0284c7;
@@ -257,6 +257,7 @@ a {
 
 .auth-panel .brand-wordmark {
   font-size: 1.75rem;
+  margin-top: 0;
   margin-bottom: 0.25rem;
   color: var(--brand-ink);
 }
@@ -821,6 +822,7 @@ a {
 
 .employer-form-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   margin-top: var(--space-2);
@@ -867,6 +869,7 @@ a {
 
 .employer-applicant-title {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .employer-cover-letter {
@@ -1153,6 +1156,18 @@ a {
   overflow-wrap: anywhere;
 }
 
+.page-header h1 {
+  overflow-wrap: anywhere;
+}
+
+.admin-listing-heading {
+  flex-wrap: wrap;
+}
+
+.app-topnav span {
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 640px) {
   .graduate-job-heading,
   .graduate-job-detail-header,
@@ -1170,6 +1185,7 @@ a {
 
 .admin-listing-section {
   overflow: hidden;
+  scroll-margin-top: 6rem;
 }
 
 .admin-listing-heading {
@@ -1234,7 +1250,8 @@ a {
 }
 
 .admin-quick-action:focus-visible {
-  outline: 0;
+  outline: 3px solid var(--brand-ink);
+  outline-offset: 3px;
   box-shadow: var(--focus-ring);
 }
 
@@ -1318,7 +1335,8 @@ a {
 
 .home-card:focus-visible {
   color: var(--brand-ink);
-  outline: 0;
+  outline: 3px solid var(--brand-ink);
+  outline-offset: 3px;
   box-shadow: var(--focus-ring), var(--surface-shadow);
 }
 
@@ -1430,8 +1448,22 @@ a {
 }
 
 .landing .btn-landing:focus-visible {
-  outline: 0;
+  outline: 3px solid var(--brand-lime);
+  outline-offset: 3px;
   box-shadow: var(--focus-ring);
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--brand-ink);
+  outline-offset: 2px;
+}
+
+.app-topbar a:focus-visible {
+  outline-color: var(--brand-lime);
+}
+
+.landing a:focus-visible {
+  outline-color: var(--brand-lime);
 }
 
 .landing .landing-foot {
