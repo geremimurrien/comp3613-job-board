@@ -2,11 +2,11 @@
 {% block title %}Jobs · HireBoard{% endblock %}
 
 {% block subpage_content %}
-<div class="d-flex align-items-center justify-content-between mb-4">
+<div class="page-header graduate-jobs-header">
   <h1 class="h2 mb-0">Open jobs</h1>
   <form method="post" action="/app/jobs/subscribe">
     {% if subscribed %}
-    <button class="btn btn-success" type="button" disabled>Subscribed</button>
+    <button class="btn btn-success" type="button" disabled>Subscribed to job alerts</button>
     {% else %}
     <button class="btn btn-primary" type="submit">Subscribe to job alerts</button>
     {% endif %}
@@ -14,22 +14,32 @@
 </div>
 
 {% if jobs %}
-<div class="row g-3">
+<div class="row g-4 graduate-jobs-grid">
   {% for job in jobs %}
   <div class="col-md-6">
-    <article class="card h-100">
+    <article class="card h-100 graduate-job-card">
       <div class="card-body">
-        <h2 class="h5 card-title">{{ job.title }}</h2>
-        <h3 class="h6 card-subtitle mb-2 text-muted">{{ job.company }}</h3>
-        <p class="card-text">{{ job.description }}</p>
-        <p class="small text-muted mb-3">Deadline: {{ job.deadline }}</p>
-        <a class="btn btn-outline-primary" href="/app/jobs/{{ job.id }}">View job</a>
+        <div class="graduate-job-heading">
+          <div>
+            <h2 class="h5 card-title">{{ job.title }}</h2>
+            <h3 class="h6 card-subtitle text-muted">{{ job.company }}</h3>
+          </div>
+          <span class="graduate-deadline-chip">Deadline: {{ job.deadline }}</span>
+        </div>
+        <span class="graduate-job-type">
+          {% if job.apply_mode == "external" %}External{% else %}Apply on HireBoard{% endif %}
+        </span>
+        <p class="card-text graduate-job-description">{{ job.description|truncate(180) }}</p>
+        <a class="btn btn-primary mt-auto" href="/app/jobs/{{ job.id }}">View details</a>
       </div>
     </article>
   </div>
   {% endfor %}
 </div>
 {% else %}
-<p class="text-muted">No open jobs are available.</p>
+<div class="graduate-empty-state">
+  <h2 class="h5">No open jobs are available.</h2>
+  <p>Check back soon for new opportunities.</p>
+</div>
 {% endif %}
 {% endblock %}

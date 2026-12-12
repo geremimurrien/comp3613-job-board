@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import Form, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 
@@ -11,6 +13,7 @@ from app.services.employer_views import (
     username_for_user,
 )
 from app.utilities.flash import flash
+from app.utilities.timefmt import trinidad_today
 
 from . import router, templates
 
@@ -32,7 +35,11 @@ async def employer_new_listing_view(request: Request, user: EmployerDep):
     return templates.TemplateResponse(
         request=request,
         name="employer/new_listing.html",
-        context={"user": user, "form": None},
+        context={
+            "user": user,
+            "form": None,
+            "today": trinidad_today().isoformat(),
+        },
     )
 
 
@@ -55,6 +62,24 @@ async def employer_new_listing_action(
         "external_url": external_url or "",
         "deadline": deadline,
     }
+    today = trinidad_today()
+    try:
+        submitted_deadline = date.fromisoformat(deadline)
+    except ValueError:
+        submitted_deadline = None
+
+    if submitted_deadline is not None and submitted_deadline < today:
+        flash(request, "Deadline cannot be in the past.", "danger")
+        return templates.TemplateResponse(
+            request=request,
+            name="employer/new_listing.html",
+            context={
+                "user": user,
+                "form": form,
+                "today": today.isoformat(),
+            },
+        )
+
     result = listings.submit_listing(
         user.id,
         title,
@@ -69,7 +94,11 @@ async def employer_new_listing_action(
         return templates.TemplateResponse(
             request=request,
             name="employer/new_listing.html",
-            context={"user": user, "form": form},
+            context={
+                "user": user,
+                "form": form,
+                "today": today.isoformat(),
+            },
         )
 
     flash(request, "Submitted for admin review", "success")

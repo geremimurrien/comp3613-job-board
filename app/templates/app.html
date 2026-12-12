@@ -5,16 +5,56 @@
 {% if user.role == 'graduate' %}
 <h1>Graduate home</h1>
 <p>Find job opportunities, manage your applications, and check your notifications.</p>
-<div class="app-actions">
-  <a href="/docs">Open API docs</a>
-  <a class="secondary" href="/app/jobs">Browse jobs</a>
+<p class="home-welcome">Welcome, <strong>{{ user.username }}</strong>.</p>
+<div class="home-grid">
+  <a class="home-card" href="/app/jobs">
+    <svg class="home-card-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" />
+    </svg>
+    <span class="home-card-title">Browse jobs</span>
+    <span class="home-card-description">Explore open roles and find opportunities that match your goals.</span>
+  </a>
+  <a class="home-card" href="/app/applications">
+    <svg class="home-card-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+      <path d="M14 3v5h5M9 13h6M9 17h6" />
+    </svg>
+    <span class="home-card-title">My applications</span>
+    <span class="home-card-description">Review the status and history of your applications.</span>
+  </a>
+  <a class="home-card" href="/app/notifications">
+    <svg class="home-card-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
+    </svg>
+    <span class="home-card-title">Notifications</span>
+    <span class="home-card-description">Stay up to date on application activity and new job posts.</span>
+  </a>
 </div>
 {% elif user.role == 'employer' %}
 <h1>Employer home</h1>
 <p>Manage your job listings and review applicants.</p>
-<div class="app-actions">
-  <a href="/docs">Open API docs</a>
-  <a class="secondary" href="/app/employer/listings">My listings</a>
+<p class="home-welcome">Welcome, <strong>{{ user.username }}</strong>.</p>
+<div class="home-grid home-grid--employer">
+  <a class="home-card" href="/app/employer/listings">
+    <svg class="home-card-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M8 8h8M8 12h8M8 16h5" />
+    </svg>
+    <span class="home-card-title">My listings</span>
+    <span class="home-card-description">Review your posted roles and applicant activity.</span>
+  </a>
+  <a class="home-card" href="/app/employer/listings/new">
+    <svg class="home-card-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M12 8v8M8 12h8" />
+    </svg>
+    <span class="home-card-title">New listing</span>
+    <span class="home-card-description">Create a role for graduates to discover and apply to.</span>
+  </a>
 </div>
+{% else %}
+<h1>Account role unavailable</h1>
+<p>Your account role is not supported. Contact an administrator.</p>
 {% endif %}
 {% endblock %}

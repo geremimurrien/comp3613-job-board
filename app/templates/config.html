@@ -48,6 +48,10 @@
         color: #e7ecf3;
         box-shadow: none;
     }
+    .form-control:focus-visible, .form-select:focus-visible {
+        outline: 2px solid #a3e635;
+        outline-offset: 1px;
+    }
     .alert { border: none; }
 </style>
 {% endblock %}
@@ -121,31 +125,35 @@
             <span class="badge text-bg-secondary">pid {{ status.pid }}</span>
             <span class="badge text-bg-secondary">up {{ status.uptime }}</span>
         </div>
-        <table class="table table-sm table-dark cfg mb-0">
-            <tbody>
-                <tr><th>Started (UTC)</th><td>{{ status.started_at }}</td></tr>
-                <tr><th>Now (UTC)</th><td>{{ status.now }}</td></tr>
-                <tr><th>Python</th><td>{{ status.python }}</td></tr>
-                <tr><th>Platform</th><td>{{ status.platform }}</td></tr>
-                <tr><th>CWD</th><td>{{ status.cwd }}</td></tr>
-                <tr><th>Users</th><td>{{ status.user_count if status.user_count is not none else "—" }}</td></tr>
-                {% if status.db_error %}
-                <tr><th>DB note</th><td class="text-warning">{{ status.db_error }}</td></tr>
-                {% endif %}
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="table table-sm table-dark cfg mb-0">
+                <tbody>
+                    <tr><th>Started (UTC)</th><td>{{ status.started_at }}</td></tr>
+                    <tr><th>Now (UTC)</th><td>{{ status.now }}</td></tr>
+                    <tr><th>Python</th><td>{{ status.python }}</td></tr>
+                    <tr><th>Platform</th><td>{{ status.platform }}</td></tr>
+                    <tr><th>CWD</th><td>{{ status.cwd }}</td></tr>
+                    <tr><th>Users</th><td>{{ status.user_count if status.user_count is not none else "—" }}</td></tr>
+                    {% if status.db_error %}
+                    <tr><th>DB note</th><td class="text-warning">{{ status.db_error }}</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <div class="cfg-card">
         <h2>Config &amp; environment</h2>
         <p class="cfg-muted small">Secrets are masked. Values reflect the live process (after cache clears / ENV toggles).</p>
-        <table class="table table-sm table-dark cfg mb-0">
-            <tbody>
-                {% for key, value in config.items() %}
-                <tr><th>{{ key }}</th><td>{{ value }}</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="table table-sm table-dark cfg mb-0">
+                <tbody>
+                    {% for key, value in config.items() %}
+                    <tr><th>{{ key }}</th><td>{{ value }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <div class="cfg-card">

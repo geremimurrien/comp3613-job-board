@@ -5,7 +5,7 @@
 <div class="auth-shell">
   <div class="auth-panel">
     <a class="auth-back" href="{{ url_for('index_view') }}">← HireBoard</a>
-    <div class="brand-wordmark">HireBoard</div>
+    <h1 class="brand-wordmark">HireBoard</h1>
     <p class="auth-tagline">Create an account</p>
 
     <form method="POST" action="{{ url_for('register_view') }}">
@@ -16,6 +16,13 @@
       <div class="mb-3">
         <label class="form-label" for="email">Email</label>
         <input class="form-control" type="email" id="email" name="email" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="role">Role</label>
+        <select class="form-select" id="role" name="role">
+          <option value="graduate" selected>Graduate</option>
+          <option value="employer">Employer</option>
+        </select>
       </div>
       <div class="mb-3">
         <label class="form-label" for="password">Password</label>
@@ -36,7 +43,7 @@
       </div>
       <div class="d-grid gap-2 mb-3">
         <button class="btn btn-primary btn-lg" type="submit">Register</button>
-        <a class="btn btn-outline-secondary" href="{{ url_for('login_view') }}">Back to sign in</a>
+        <a class="btn btn-outline-secondary auth-switch-link" href="{{ url_for('login_view') }}">Back to sign in</a>
       </div>
 
       {% for message in get_flashed_messages(request) %}

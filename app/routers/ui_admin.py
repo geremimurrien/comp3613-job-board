@@ -22,12 +22,15 @@ def _list_published_for_admin() -> list[Listing]:
 
 @router.get("/admin/listings", name="admin_listings_view")
 async def admin_listings_view(request: Request, user: AdminDep):
+    requested_view = request.query_params.get("view", "")
+    view = requested_view if requested_view in {"pending", "published"} else ""
     published_listings = _list_published_for_admin()
     return templates.TemplateResponse(
         request=request,
         name="admin_pages/listings.html",
         context={
             "user": user,
+            "view": view,
             "pending_listings": listings.list_pending_for_admin(),
             "published_listings": [
                 {**listing.model_dump(), "is_open": listings.is_open(listing)}
