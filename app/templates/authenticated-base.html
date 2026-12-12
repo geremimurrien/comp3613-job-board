@@ -15,7 +15,6 @@
       {% elif user.role == 'admin' %}
       <a class="{{ 'is-active' if request.url.path.startswith('/admin/listings') }}" href="/admin/listings">Listings</a>
       {% endif %}
-      <a href="/docs">API docs</a>
       <a href="{{ url_for('logout') }}">Sign out</a>
       <span>{{ user.username }}</span>
     </nav>
